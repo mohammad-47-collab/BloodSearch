@@ -71,8 +71,17 @@ function Login() {
             }
 
             setTimeout(() => {
-                navigate('/')
-            }, 1000)
+                if (data.user?.role === 'admin') {
+                    localStorage.setItem('adminToken', data.token);
+                    localStorage.setItem('adminUser', JSON.stringify(data.user));
+
+                    navigate('/admin/dashboard');
+                } else {
+                    localStorage.setItem('bloodsearchToken', data.token);
+
+                    navigate('/');
+                }
+            }, 1000);
 
         } catch (error) {
             console.error('Login error:', error)

@@ -8,6 +8,13 @@ function Home() {
     const [isSearching, setIsSearching] = useState(false)
     const [hasSearched, setHasSearched] = useState(false)
     const navigate = useNavigate()
+    const [notifications, setNotifications] = useState([])
+    const [showNotifications, setShowNotifications] = useState(false)
+    const [notificationLoading, setNotificationLoading] = useState(false)
+    const [selectedBloodRequest, setSelectedBloodRequest] = useState(null)
+    const [showBloodRequestDetails, setShowBloodRequestDetails] = useState(false)
+    const [donating, setDonating] = useState(false)
+    const [donateMessage, setDonateMessage] = useState('')
 
     const [user, setUser] = useState(() => {
         try {
@@ -17,6 +24,111 @@ function Home() {
         }
     })
 
+    const loadNotifications = async () => {
+        const token = localStorage.getItem('bloodsearchToken')
+
+        if (!token) return
+
+        setNotificationLoading(true)
+
+        try {
+            const response = await fetch(
+                'http://localhost:5000/api/notifications',
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            )
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Could not load notifications.')
+            }
+
+            setNotifications(data.notifications || [])
+
+        } catch (error) {
+            console.error('Notification error:', error.message)
+        } finally {
+            setNotificationLoading(false)
+        }
+    }
+
+
+    const handleMarkAsRead = async (notification) => {
+        const token = localStorage.getItem('bloodsearchToken')
+
+        if (!token) return
+
+        try {
+            // Mark notification as read
+            if (!notification.is_read) {
+                const readResponse = await fetch(
+                    `http://localhost:5000/api/notifications/${notification.id}/read`,
+                    {
+                        method: 'PATCH',
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                )
+
+                const readData = await readResponse.json()
+
+                if (!readResponse.ok) {
+                    throw new Error(readData.message || 'Could not update notification.')
+                }
+
+                setNotifications(previous =>
+                    previous.map(item =>
+                        item.id === notification.id
+                            ? { ...item, is_read: 1 }
+                            : item
+                    )
+                )
+            }
+            // If requester receives a donor response
+            if (notification.title === 'New Donor Response!') {
+                setShowNotifications(false)
+                window.location.href = '/my-blood-requests'
+                return
+            }
+
+            // Load related blood request details
+            if (
+                notification.type === 'blood_request' &&
+                notification.blood_request_id
+            ) {
+                const response = await fetch(
+                    `http://localhost:5000/api/blood-requests/${notification.blood_request_id}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                )
+
+                const data = await response.json()
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Could not load blood request.')
+                }
+
+                setSelectedBloodRequest(data.request)
+                setShowBloodRequestDetails(true)
+            }
+
+        } catch (error) {
+            console.error('Notification error:', error.message)
+            alert(error.message)
+        }
+    }
+
+
+
+
     const handleLogout = () => {
         localStorage.removeItem('bloodsearchUser')
         localStorage.removeItem('bloodsearchToken')
@@ -24,60 +136,125 @@ function Home() {
         setUser(null)
         navigate('/')
     }
+
     const bloodGroups = [
         'A+', 'A-', 'B+', 'B-',
         'AB+', 'AB-', 'O+', 'O-',
     ]
 
     const handleSearch = async (event) => {
-        event.preventDefault()
+        event.preventDefault();
 
-        const formData = new FormData(event.currentTarget)
+        const formData = new FormData(event.currentTarget);
+        const bloodGroup = formData.get('bloodGroup');
 
-        const bloodGroup = formData.get('bloodGroup')
-        const location = formData.get('location')?.trim()
+        setSearchError('');
+        setDonors([]);
+        setHasSearched(false);
 
-        setSearchError('')
-        setDonors([])
-        setHasSearched(false)
-
-        if (!bloodGroup || !location) {
-            setSearchError('Please select a blood group and enter a location.')
-            return
+        if (!bloodGroup) {
+            setSearchError('Please select a blood group.');
+            return;
         }
 
-        setIsSearching(true)
+        if (!navigator.geolocation) {
+            setSearchError('Geolocation is not supported by your browser.');
+            return;
+        }
+
+        setIsSearching(true);
 
         try {
+            // Get user's current GPS location
+            const position = await new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(
+                    resolve,
+                    reject,
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    }
+                );
+            });
+
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            console.log('User Latitude:', latitude);
+            console.log('User Longitude:', longitude);
+
             const params = new URLSearchParams({
                 bloodGroup,
-                location,
-            })
+                latitude: latitude.toString(),
+                longitude: longitude.toString()
+            });
 
             const response = await fetch(
                 `http://localhost:5000/api/donors/search?${params.toString()}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Could not search for donors.');
+            }
+
+            setDonors(data.donors || []);
+            setHasSearched(true);
+
+        } catch (error) {
+            console.error('Donor search error:', error);
+
+            if (error.code === 1) {
+                setSearchError('Location permission denied. Please allow location access.');
+            } else if (error.code === 2) {
+                setSearchError('Unable to detect your location. Please try again.');
+            } else if (error.code === 3) {
+                setSearchError('Location request timed out. Please try again.');
+            } else {
+                setSearchError(error.message || 'Could not connect to the backend server.');
+            }
+
+        } finally {
+            setIsSearching(false);
+        }
+    };
+
+    const handleDonate = async () => {
+        const token = localStorage.getItem('bloodsearchToken')
+
+        if (!token) return
+
+        setDonating(true)
+        setDonateMessage('')
+
+        try {
+            const response = await fetch(
+                `http://localhost:5000/api/blood-requests/${selectedBloodRequest.id}/respond`,
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
             )
 
             const data = await response.json()
-            console.log("API Response:", data)
-            console.log("Donors:", data.donors)
 
             if (!response.ok) {
-                throw new Error(data.message || 'Could not search for donors.')
+                throw new Error(data.message || 'Could not submit response.')
             }
 
-            setDonors(data.donors || [])
-            setHasSearched(true)
-        } catch (error) {
-            console.error('Donor search error:', error)
+            setDonateMessage('❤️ Thank you! Your response has been submitted.')
 
-            setSearchError(
-                error.message || 'Could not connect to the backend server.'
-            )
+        } catch (error) {
+            setDonateMessage(error.message)
         } finally {
-            setIsSearching(false)
+            setDonating(false)
         }
     }
+
 
     return (
         <div className="home-page">
@@ -97,9 +274,104 @@ function Home() {
                         <a href="#about">About Us</a>
                     </nav>
 
+
                     <div className="home-nav-buttons">
                         {user ? (
                             <>
+                                {/* Notification Bell */}
+                                <div style={{ position: 'relative' }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const nextState = !showNotifications
+                                            setShowNotifications(nextState)
+
+                                            if (nextState) {
+                                                loadNotifications()
+                                            }
+                                        }}
+                                        style={{
+                                            position: 'relative',
+                                            border: 'none',
+                                            background: 'transparent',
+                                            padding: '5px',
+                                            cursor: 'pointer',
+                                            fontSize: '22px',
+                                            boxShadow: 'none'
+                                        }}
+                                        title="Notifications"
+                                    >
+                                        <span style={{ fontSize: '22px' }}>🔔</span>
+                                        {notifications.some(n => !Boolean(n.is_read)) && (
+                                            <span style={{
+                                                position: 'absolute',
+                                                top: '-5px',
+                                                right: '-5px',
+                                                background: '#dc2626',
+                                                color: 'white',
+                                                borderRadius: '50%',
+                                                minWidth: '18px',
+                                                height: '18px',
+                                                fontSize: '11px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center'
+                                            }}>
+                                                {notifications.filter(n => !Boolean(n.is_read)).length}
+                                            </span>
+                                        )}
+                                    </button>
+
+                                    {/* Notification Panel */}
+                                    {showNotifications && (
+                                        <div style={{
+                                            position: 'absolute',
+                                            top: '48px',
+                                            right: 0,
+                                            width: '320px',
+                                            maxHeight: '400px',
+                                            overflowY: 'auto',
+                                            background: 'white',
+                                            border: '1px solid #eee',
+                                            borderRadius: '12px',
+                                            padding: '15px',
+                                            boxShadow: '0 5px 20px rgba(0,0,0,0.15)',
+                                            zIndex: 1000
+                                        }}>
+                                            <h3>Notifications</h3>
+
+                                            {notificationLoading ? (
+                                                <p>Loading notifications...</p>
+                                            ) : notifications.length === 0 ? (
+                                                <p>No notifications yet.</p>
+                                            ) : (
+                                                notifications.map(notification => (
+                                                    <div
+                                                        key={notification.id}
+                                                        onClick={() => handleMarkAsRead(notification)}
+                                                        style={{
+                                                            padding: '12px',
+                                                            marginTop: '8px',
+                                                            borderRadius: '8px',
+                                                            background: Boolean(notification.is_read)
+                                                                ? '#f9fafb'
+                                                                : '#fff1f2',
+                                                            cursor: 'pointer'
+                                                        }}
+                                                    >
+                                                        <strong>{notification.title}</strong>
+                                                        <p>{notification.message}</p>
+                                                        <small>
+                                                            {Boolean(notification.is_read) ? 'Read' : 'Unread'}
+                                                        </small>
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* User Greeting */}
                                 <span className="home-user-greeting">
                                     Welcome, {user.fullName}
                                 </span>
@@ -110,6 +382,13 @@ function Home() {
                                     style={{ textDecoration: 'none' }}
                                 >
                                     My Profile
+                                </Link>
+                                <Link
+                                    to="/my-blood-requests"
+                                    className="home-login-btn"
+                                    style={{ textDecoration: 'none' }}
+                                >
+                                    My Blood Requests
                                 </Link>
 
                                 <button
@@ -127,11 +406,12 @@ function Home() {
                                 </Link>
 
                                 <Link to="/register" className="home-register-btn">
-                                    Become a Donor
+                                    Register
                                 </Link>
                             </>
                         )}
                     </div>
+
 
                 </div>
             </header>
@@ -158,15 +438,23 @@ function Home() {
                             the blood they need at the right time.
                         </p>
 
+
                         <div className="hero-buttons">
                             <a href="#find-donors" className="hero-primary-btn">
                                 Find Blood Donors <span>→</span>
                             </a>
 
-                            <Link to="/register" className="hero-secondary-btn">
-                                Become a Donor
+                            <Link to="/blood-request" className="hero-secondary-btn">
+                                Request Blood
                             </Link>
+
+                            {!user && (
+                                <Link to="/register" className="hero-secondary-btn">
+                                    Register Now
+                                </Link>
+                            )}
                         </div>
+
 
                         <div className="hero-note">
                             <span>♥</span>
@@ -228,15 +516,17 @@ function Home() {
                     </div>
 
                     <div className="search-field">
-                        <label htmlFor="location">Location / Area</label>
+                        <label>Your Current Location</label>
 
                         <input
-                            id="location"
-                            name="location"
                             type="text"
-                            placeholder="e.g. Mohakhali, Dhaka"
-                            required
+                            value="Automatic GPS Location"
+                            readOnly
                         />
+
+                        <small>
+                            Your current location will be detected automatically.
+                        </small>
                     </div>
 
                     <button type="submit" className="donor-search-btn">
@@ -271,19 +561,43 @@ function Home() {
                                                 {donor.full_name?.charAt(0).toUpperCase()}
                                             </div>
 
+
                                             <div className="donor-info">
                                                 <h3>{donor.full_name}</h3>
 
                                                 <span className="blood-group-badge">
                                                     {donor.blood_group}
                                                 </span>
+
+                                                {Boolean(donor.is_verified) && (
+                                                    <span
+                                                        style={{
+                                                            display: 'inline-block',
+                                                            marginTop: '8px',
+                                                            padding: '5px 12px',
+                                                            borderRadius: '20px',
+                                                            backgroundColor: '#dcfce7',
+                                                            color: '#15803d',
+                                                            fontSize: '12px',
+                                                            fontWeight: 'bold'
+                                                        }}
+                                                    >
+                                                        ✓ Verified Donor
+                                                    </span>
+                                                )}
                                             </div>
+
                                         </div>
 
                                         <div className="donor-card-details">
                                             <p>
                                                 <strong>Address:</strong>{" "}
                                                 {donor.address}
+                                            </p>
+
+                                            <p>
+                                                <strong>Distance:</strong>{" "}
+                                                {Number(donor.distance_km).toFixed(2)} KM
                                             </p>
 
                                             <p>
@@ -330,8 +644,8 @@ function Home() {
                         <div className="step-icon">👤</div>
                         <h3>Create an Account</h3>
                         <p>
-                            Register as a donor and provide your blood group
-                            and contact information.
+                            Register with your basic information and create
+                            your BloodSearch account.
                         </p>
                     </article>
 
@@ -458,15 +772,15 @@ function Home() {
             <section className="cta-section">
                 <div className="cta-heart">♥</div>
 
-                <h2>Be a Hero. Become a Donor.</h2>
+                <h2>Join BloodSearch. Make a Difference.</h2>
 
                 <p>
-                    Your willingness to donate could help someone in need.
-                    Join our community today.
+                    Create your account and connect with a community
+                    dedicated to helping people in need.
                 </p>
 
                 <Link to="/register" className="cta-button">
-                    Register as a Donor →
+                    Create Your Account →
                 </Link>
             </section>
 
@@ -495,7 +809,7 @@ function Home() {
                     <div className="footer-links">
                         <h3>Account</h3>
                         <Link to="/login">Login</Link>
-                        <Link to="/register">Become a Donor</Link>
+                        <Link to="/register">Register</Link>
                     </div>
 
                 </div>
@@ -512,6 +826,113 @@ function Home() {
                     </p>
                 </div>
             </footer>
+
+            {/* Blood Request Details Popup */}
+            {showBloodRequestDetails && selectedBloodRequest && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        background: 'rgba(0,0,0,0.55)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 9999,
+                        padding: '15px'
+                    }}
+                    onClick={() => setShowBloodRequestDetails(false)}
+                >
+                    <div
+                        style={{
+                            background: 'white',
+                            width: '100%',
+                            maxWidth: '500px',
+                            maxHeight: '85vh',
+                            overflowY: 'auto',
+                            borderRadius: '15px',
+                            padding: '25px',
+                            position: 'relative'
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setShowBloodRequestDetails(false)}
+                            style={{
+                                position: 'absolute',
+                                top: '12px',
+                                right: '15px',
+                                border: 'none',
+                                background: 'transparent',
+                                fontSize: '24px',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            ×
+                        </button>
+
+                        <h2>Blood Request Details</h2>
+
+                        <p><strong>Blood Group:</strong> {selectedBloodRequest.blood_group}</p>
+                        <p><strong>Units Required:</strong> {selectedBloodRequest.units_required}</p>
+                        <p><strong>Hospital:</strong> {selectedBloodRequest.hospital_name}</p>
+                        <p><strong>Address:</strong> {selectedBloodRequest.address}</p>
+                        <p><strong>Contact Number:</strong> {selectedBloodRequest.contact_number}</p>
+                        <p><strong>Required Date:</strong> {selectedBloodRequest.required_date ? String(selectedBloodRequest.required_date).slice(0, 10) : 'Not specified'}</p>
+                        <p><strong>Details:</strong> {selectedBloodRequest.details || 'No additional details'}</p>
+                        <p><strong>Status:</strong> {selectedBloodRequest.status}</p>
+
+                        {selectedBloodRequest.status === 'active' && (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={handleDonate}
+                                    disabled={donating}
+                                    style={{
+                                        width: '100%',
+                                        padding: '13px',
+                                        marginTop: '15px',
+                                        background: '#ed1b36',
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        cursor: donating ? 'not-allowed' : 'pointer',
+                                        fontSize: '16px',
+                                        fontWeight: 'bold'
+                                    }}
+                                >
+                                    {donating ? 'Submitting...' : '❤️ I Can Donate'}
+                                </button>
+
+                                {donateMessage && (
+                                    <p style={{ marginTop: '10px' }}>
+                                        {donateMessage}
+                                    </p>
+                                )}
+                            </>
+                        )}
+
+
+                        <button
+                            type="button"
+                            onClick={() => setShowBloodRequestDetails(false)}
+                            style={{
+                                width: '100%',
+                                padding: '12px',
+                                marginTop: '15px',
+                                background: '#dc2626',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '8px',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
+            )}
+
 
         </div>
     )

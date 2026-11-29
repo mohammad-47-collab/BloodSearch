@@ -30,6 +30,7 @@ function LocationPicker({ position, onLocationSelect }) {
     return position ? <Marker position={position} /> : null
 }
 
+
 function Register() {
     const [formData, setFormData] = useState({
         fullName: '',
@@ -37,15 +38,9 @@ function Register() {
         phone: '',
         password: '',
         confirmPassword: '',
-        bloodGroup: '',
-        dateOfBirth: '',
-        gender: '',
-        address: '',
-        weight: '',
-        lastDonationDate: '',
-        availableToDonate: true,
         agreeToTerms: false,
     })
+
 
     const [message, setMessage] = useState('')
     const [error, setError] = useState('')
@@ -104,31 +99,26 @@ function Register() {
     }
 
     // Updated handleSubmit function
+
     const handleSubmit = async (event) => {
         event.preventDefault()
 
         setMessage('')
         setError('')
 
+        // Check password match
         if (formData.password !== formData.confirmPassword) {
             setError('Passwords do not match.')
             return
         }
 
+        // Check password length
         if (formData.password.length < 8) {
             setError('Password must contain at least 8 characters.')
             return
         }
-        if (
-            location.latitude === null ||
-            location.longitude === null
-        ) {
-            setError(
-                'Please select your location using the button or map before registering.'
-            )
-            return
-        }
 
+        // Check terms and conditions
         if (!formData.agreeToTerms) {
             setError('Please agree to the terms before registering.')
             return
@@ -145,15 +135,6 @@ function Register() {
                     email: formData.email,
                     phone: formData.phone,
                     password: formData.password,
-                    bloodGroup: formData.bloodGroup,
-                    dateOfBirth: formData.dateOfBirth,
-                    gender: formData.gender,
-                    address: formData.address,
-                    weight: formData.weight,
-                    lastDonationDate: formData.lastDonationDate || null,
-                    availableToDonate: formData.availableToDonate,
-                    latitude: location.latitude,
-                    longitude: location.longitude,
                 }),
             })
 
@@ -166,28 +147,25 @@ function Register() {
 
             setMessage('Registration successful! Your account has been created.')
 
+            // Reset form
             setFormData({
                 fullName: '',
                 email: '',
                 phone: '',
                 password: '',
                 confirmPassword: '',
-                bloodGroup: '',
-                dateOfBirth: '',
-                gender: '',
-                address: '',
-                weight: '',
-                lastDonationDate: '',
-                availableToDonate: true,
                 agreeToTerms: false,
             })
+
         } catch (error) {
             console.error('Registration error:', error)
+
             setError(
                 'Could not connect to the server. Please make sure the backend is running.'
             )
         }
     }
+
 
     return (
         <div className="auth-page">
@@ -207,13 +185,13 @@ function Register() {
                         <div className="auth-heart">♥</div>
 
                         <p className="auth-label">
-                            JOIN OUR DONOR COMMUNITY
+                            JOIN BLOODSEARCH COMMUNITY
                         </p>
 
-                        <h1>Become a Donor</h1>
+                        <h1>Create Your Account</h1>
 
                         <p>
-                            Your one donation could make a life-saving difference.
+                            Register to find blood donors and help save lives.
                         </p>
                     </div>
 
@@ -271,165 +249,6 @@ function Register() {
                                     required
                                 />
                             </label>
-
-                            <label className="form-field">
-                                Date of Birth *
-                                <input
-                                    type="date"
-                                    name="dateOfBirth"
-                                    value={formData.dateOfBirth}
-                                    onChange={handleChange}
-                                    autoComplete="bday"
-                                    required
-                                />
-                            </label>
-
-                            <label className="form-field">
-                                Gender
-                                <select
-                                    name="gender"
-                                    value={formData.gender}
-                                    onChange={handleChange}
-                                >
-                                    <option value="">Prefer not to say</option>
-                                    <option value="male">Male</option>
-                                    <option value="female">Female</option>
-                                    <option value="other">Other</option>
-                                </select>
-                            </label>
-
-                            <label className="form-field">
-                                Blood Group *
-                                <select
-                                    name="bloodGroup"
-                                    value={formData.bloodGroup}
-                                    onChange={handleChange}
-                                    required
-                                >
-                                    <option value="">Select blood group</option>
-
-                                    {[
-                                        'A+',
-                                        'A-',
-                                        'B+',
-                                        'B-',
-                                        'AB+',
-                                        'AB-',
-                                        'O+',
-                                        'O-',
-                                    ].map((group) => (
-                                        <option key={group} value={group}>
-                                            {group}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-
-                            <label className="form-field">
-                                Weight (kg)
-                                <input
-                                    type="number"
-                                    name="weight"
-                                    placeholder="Enter weight in kg"
-                                    value={formData.weight}
-                                    onChange={handleChange}
-                                    min="1"
-                                    max="400"
-                                />
-                            </label>
-
-                            <label className="form-field">
-                                Last Blood Donation Date
-                                <input
-                                    type="date"
-                                    name="lastDonationDate"
-                                    value={formData.lastDonationDate}
-                                    onChange={handleChange}
-                                    max={new Date().toISOString().split('T')[0]}
-                                />
-                            </label>
-
-                            <label className="form-field full-width">
-                                Address / Area *
-                                <input
-                                    type="text"
-                                    name="address"
-                                    placeholder="e.g. Mohakhali, Dhaka"
-                                    value={formData.address}
-                                    onChange={handleChange}
-                                    autoComplete="street-address"
-                                    required
-                                />
-                            </label>
-                            <div className="form-field full-width location-section">
-                                <label>Donor Location *</label>
-
-                                <p>
-                                    Select your current location so people can find nearby blood donors.
-                                </p>
-
-                                <button
-                                    type="button"
-                                    className="auth-submit location-button"
-                                    onClick={handleGetCurrentLocation}
-                                    disabled={isGettingLocation}
-                                >
-                                    {isGettingLocation
-                                        ? 'Getting Location...'
-                                        : '📍 Use My Current Location'}
-                                </button>
-
-                                {locationMessage && (
-                                    <p className="location-success">
-                                        {locationMessage}
-                                    </p>
-                                )}
-
-                                <div className="location-map">
-                                    <MapContainer
-                                        center={
-                                            location.latitude !== null
-                                                ? [location.latitude, location.longitude]
-                                                : [23.8103, 90.4125]
-                                        }
-                                        zoom={13}
-                                        scrollWheelZoom={true}
-                                        style={{ height: '350px', width: '100%' }}
-                                    >
-                                        <TileLayer
-                                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                                        />
-
-                                        <LocationPicker
-                                            position={
-                                                location.latitude !== null
-                                                    ? [location.latitude, location.longitude]
-                                                    : null
-                                            }
-                                            onLocationSelect={(selectedLocation) => {
-                                                setLocation(selectedLocation)
-                                                setLocationMessage('Map location selected successfully.')
-                                                setError('')
-                                            }}
-                                        />
-                                    </MapContainer>
-                                </div>
-
-                                {location.latitude !== null && (
-                                    <p className="location-coordinates">
-                                        <strong>Latitude:</strong> {location.latitude.toFixed(6)}
-                                        {' | '}
-                                        <strong>Longitude:</strong> {location.longitude.toFixed(6)}
-                                    </p>
-                                )}
-
-                                {location.latitude === null && (
-                                    <p className="location-warning">
-                                        Please use your current location or click on the map to select a location.
-                                    </p>
-                                )}
-                            </div>
                         </div>
 
                         <h2 className="form-section-title">
@@ -466,24 +285,6 @@ function Register() {
                             </label>
                         </div>
 
-                        <div className="donor-availability">
-                            <label className="checkbox-label">
-                                <input
-                                    type="checkbox"
-                                    name="availableToDonate"
-                                    checked={formData.availableToDonate}
-                                    onChange={handleChange}
-                                />
-
-                                <span>
-                                    <strong>Interested in donating blood</strong>
-                                    <small>
-                                        You can change your availability later.
-                                    </small>
-                                </span>
-                            </label>
-                        </div>
-
                         <label className="terms-label">
                             <input
                                 type="checkbox"
@@ -499,7 +300,7 @@ function Register() {
                         </label>
 
                         <button type="submit" className="auth-submit">
-                            Create Donor Account →
+                            Create Account →
                         </button>
                     </form>
 
@@ -508,8 +309,8 @@ function Register() {
                     </p>
 
                     <p className="auth-disclaimer">
-                        Registration does not confirm medical eligibility to donate.
-                        A qualified blood donation center must assess your eligibility.
+                        Already registered? Login anytime to find blood donors.
+                        You can choose to become a donor later from your profile.
                     </p>
                 </section>
             </main>

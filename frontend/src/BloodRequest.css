@@ -1,0 +1,220 @@
+.blood-request-page {
+    min-height: 100vh;
+    background: #fff8f9;
+    color: #25212a;
+}
+
+.blood-request-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 7%;
+    background: white;
+    border-bottom: 1px solid #f5dce1;
+}
+
+.blood-request-brand {
+    font-size: 27px;
+    font-weight: 800;
+    color: #25212a;
+    text-decoration: none;
+}
+
+.blood-request-brand:first-letter {
+    color: #ed1735;
+}
+
+.blood-request-back {
+    text-decoration: none;
+    color: #ed1735;
+    font-weight: 600;
+}
+
+.blood-request-container {
+    max-width: 850px;
+    margin: 50px auto;
+    padding: 0 20px;
+}
+
+.blood-request-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.blood-request-heading span {
+    color: #ed1735;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.blood-request-heading h1 {
+    font-size: 38px;
+    margin: 12px 0;
+}
+
+.blood-request-heading p {
+    color: #777;
+    line-height: 1.6;
+}
+
+.blood-request-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    background: white;
+    padding: 35px;
+    border: 1px solid #f3dce1;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.05);
+}
+
+.request-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.request-field label {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.request-field input,
+.request-field select,
+.request-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #ead9dd;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    background: white;
+    color: #333;
+    font-family: inherit;
+}
+
+.request-field input:focus,
+.request-field select:focus,
+.request-field textarea:focus {
+    border-color: #ed1735;
+    box-shadow: 0 0 0 3px rgba(237, 23, 53, 0.08);
+}
+
+.request-full-width {
+    grid-column: 1 / -1;
+}
+
+.request-location {
+    padding: 20px;
+    background: #fff5f6;
+    border: 1px solid #f5dce1;
+    border-radius: 12px;
+}
+
+.request-location h3 {
+    margin: 0 0 8px;
+}
+
+.request-location p {
+    color: #777;
+    font-size: 14px;
+}
+
+.detect-location-btn {
+    background: white;
+    color: #ed1735;
+    border: 1px solid #ed1735;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.detect-location-btn:hover {
+    background: #fff0f2;
+}
+
+.detect-location-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.location-success {
+    color: #15803d !important;
+    font-weight: 700;
+}
+
+.submit-request-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #ed1735;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submit-request-btn:hover {
+    background: #c90e2b;
+}
+
+.submit-request-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.request-error,
+.request-success {
+    padding: 14px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+}
+
+.request-error {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.request-success {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.request-footer-note {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    margin-top: 25px;
+}
+
+@media (max-width: 650px) {
+    .blood-request-header {
+        padding: 16px 5%;
+    }
+
+    .blood-request-brand {
+        font-size: 21px;
+    }
+
+    .blood-request-container {
+        margin: 30px auto;
+    }
+
+    .blood-request-heading h1 {
+        font-size: 30px;
+    }
+
+    .blood-request-form {
+        grid-template-columns: 1fr;
+        padding: 22px;
+        gap: 18px;
+    }
+
+    .request-full-width {
+        grid-column: auto;
+    }
+}

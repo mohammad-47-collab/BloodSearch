@@ -1,0 +1,291 @@
+* {
+    box-sizing: border-box;
+}
+
+.donor-registration-page {
+    min-height: 100vh;
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+}
+
+.donor-registration-header {
+    height: 75px;
+    padding: 0 7%;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.donor-registration-brand {
+    text-decoration: none;
+    font-size: 23px;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.donor-registration-brand span {
+    color: #dc2626;
+    margin-right: 7px;
+}
+
+.donor-back-btn {
+    text-decoration: none;
+    color: #475569;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.donor-registration-container {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 0 20px;
+}
+
+.donor-registration-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.donor-eyebrow {
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.donor-registration-heading h1 {
+    font-size: 34px;
+    margin: 12px 0;
+    color: #0f172a;
+}
+
+.donor-registration-heading>p:last-child {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.donor-registration-card {
+    background: #ffffff;
+    padding: 35px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+}
+
+.donor-registration-card h2 {
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+.donor-form-description {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.donor-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.donor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.donor-field-full {
+    grid-column: 1 / -1;
+}
+
+.donor-field label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.donor-field input,
+.donor-field select,
+.donor-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+}
+
+.donor-field input:focus,
+.donor-field select:focus,
+.donor-field textarea:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.donor-field textarea {
+    resize: vertical;
+}
+
+.donor-location-section {
+    margin-top: 32px;
+    padding: 22px;
+    border-radius: 10px;
+    background: #fff7f7;
+    border: 1px solid #fee2e2;
+}
+
+.donor-location-section h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.donor-location-section>p {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.donor-location-btn {
+    padding: 11px 16px;
+    margin-bottom: 20px;
+    background: #ffffff;
+    border: 1px solid #dc2626;
+    border-radius: 7px;
+    color: #dc2626;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.donor-location-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.donor-availability {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 25px;
+    padding: 17px;
+    background: #f8fafc;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.donor-availability input {
+    margin-top: 4px;
+    accent-color: #dc2626;
+}
+
+.donor-availability span {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.donor-availability strong {
+    font-size: 14px;
+}
+
+.donor-availability small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.donor-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.donor-cancel-btn,
+.donor-submit-btn {
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.donor-cancel-btn {
+    color: #475569;
+    background: #f1f5f9;
+}
+
+.donor-submit-btn {
+    border: none;
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.donor-submit-btn:hover {
+    background: #b91c1c;
+}
+
+.donor-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.donor-alert {
+    padding: 13px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.donor-alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.donor-alert-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+@media (max-width: 600px) {
+    .donor-registration-header {
+        padding: 0 5%;
+    }
+
+    .donor-registration-container {
+        margin: 25px auto;
+    }
+
+    .donor-registration-heading h1 {
+        font-size: 27px;
+    }
+
+    .donor-registration-card {
+        padding: 22px 17px;
+    }
+
+    .donor-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .donor-field-full {
+        grid-column: auto;
+    }
+
+    .donor-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .donor-cancel-btn,
+    .donor-submit-btn {
+        text-align: center;
+    }
+}
